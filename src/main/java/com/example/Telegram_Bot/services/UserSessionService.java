@@ -1,7 +1,8 @@
 package com.example.Telegram_Bot.services;
 
 import com.example.Telegram_Bot.model.UserSession;
-import com.example.Telegram_Bot.model.UserSessionRepository;
+import com.example.Telegram_Bot.model.UserState;
+import com.example.Telegram_Bot.model.repo.UserSessionRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
@@ -22,6 +23,7 @@ public class UserSessionService {
             UserSession newSession = new UserSession();
             newSession.setChatId(chatId);
             newSession.setLocale("ru");
+            newSession.setUserState(UserState.IDLE);
             return userSessionRepository.save(newSession);
         });
     }
@@ -34,5 +36,26 @@ public class UserSessionService {
         UserSession userSession = getOrCreateUserSession(chatId);
         userSession.setLocale(locale);
         userSessionRepository.save(userSession);
+    }
+
+    public void setSelectedExpertId (Long chatId, String expertId) {
+        UserSession userSession = getOrCreateUserSession(chatId);
+        userSession.setSelectedExpertId(expertId);
+        userSessionRepository.save(userSession);
+    }
+
+    public void setUserState(Long chatId, UserState userState) {
+        UserSession userSession = getOrCreateUserSession(chatId);
+        userSession.setUserState(userState);
+        userSessionRepository.save(userSession);
+
+    }
+
+    public String getSelectedExpert(Long chatId) {
+        return getOrCreateUserSession(chatId).getSelectedExpertId();
+    }
+
+    public UserState getUserState(Long chatId) {
+        return getOrCreateUserSession(chatId).getUserState();
     }
 }

@@ -36,7 +36,6 @@ public class MainBot implements SpringLongPollingBot, LongPollingSingleThreadUpd
 
     @Override
     public void consume(Update update) {
-        System.out.printf("Update - " + update.getMessage().getText());
         commandHandler.handle(update);
     }
 }

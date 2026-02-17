@@ -1,18 +1,14 @@
 package com.example.Telegram_Bot.commands;
 
 import com.example.Telegram_Bot.events.MessageEvent;
+import com.example.Telegram_Bot.services.KeyboardService;
 import com.example.Telegram_Bot.services.LocalizationServices;
+import com.example.Telegram_Bot.services.MessageTrackerService;
+import com.example.Telegram_Bot.services.UserSessionService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static com.example.Telegram_Bot.commands.LanguageCommand.LANG_EN;
 import static com.example.Telegram_Bot.commands.LanguageCommand.LANG_RU;
@@ -24,10 +20,22 @@ public class LanguageCallbackCommand implements Command {
 
     private final LocalizationServices localizationServices;
 
+    private final UserSessionService userSessionService;
+
+    private final KeyboardService keyboardService;
+
+    private final MessageTrackerService messageTrackerService;
+
     public LanguageCallbackCommand(ApplicationEventPublisher eventPublisher,
-                                   LocalizationServices localizationServices) {
+                                   LocalizationServices localizationServices,
+                                   UserSessionService userSessionService,
+                                   KeyboardService keyboardService,
+                                   MessageTrackerService messageTrackerService) {
         this.eventPublisher = eventPublisher;
         this.localizationServices = localizationServices;
+        this.userSessionService = userSessionService;
+        this.keyboardService = keyboardService;
+        this.messageTrackerService = messageTrackerService;
     }
 
     @Override
@@ -35,39 +43,27 @@ public class LanguageCallbackCommand implements Command {
         if (!update.hasCallbackQuery()) {
             return false;
         }
-
         String callbackDate = update.getCallbackQuery().getData();
         return callbackDate.equals(LANG_EN) || callbackDate.equals(LANG_RU);
     }
 
     @Override
     public void handle(Update update) {
-        if (update.hasMessage() && update.getMessage().hasText()) {
-            long chatId = update.getMessage().getChatId();
-            String localizeMessage = localizationServices.getLocalizeMessage(chatId, "language.select");
-            SendMessage message = SendMessage // Create a message object
-                    .builder()
-                    .chatId(chatId)
-                    .replyMarkup(languageInline(chatId))
-                    .text(localizeMessage)
-                    .build();
-            eventPublisher.publishEvent(new MessageEvent(this, message));
+        long chatId = update.getCallbackQuery().getMessage().getChatId();
+        String callbackDate = update.getCallbackQuery().getData();
+        if (callbackDate.equals(LANG_RU)) {
+            userSessionService.setLocale(chatId, "ru");
+        } else if (callbackDate.equals(LANG_EN)) {
+            userSessionService.setLocale(chatId, "en");
         }
-    }
-
-    private ReplyKeyboard languageInline(Long chatId) {
-        List<InlineKeyboardRow> rows = new ArrayList<>();
-        rows.add(new InlineKeyboardRow(InlineKeyboardButton.builder()
-                .text(localizationServices.getLocalizeMessage(chatId, "language.ru"))
-                .callbackData(LANG_RU)
-                .build()));
-        rows.add(new InlineKeyboardRow(InlineKeyboardButton.builder()
-                .text(localizationServices.getLocalizeMessage(chatId, "language.en"))
-                .callbackData(LANG_EN)
-                .build()));
-        return InlineKeyboardMarkup.builder()
-                .keyboard(rows)
+        messageTrackerService.deleteLastMessage(chatId);
+        String localizeMessage = localizationServices.getLocalizeMessage(chatId, "language.switched");
+        SendMessage message = SendMessage.builder()
+                .chatId(chatId)
+                .replyMarkup(keyboardService.mainMenu(chatId))
+                .text(localizeMessage)
                 .build();
+        eventPublisher.publishEvent(new MessageEvent(this, message));
     }
 
     @Override

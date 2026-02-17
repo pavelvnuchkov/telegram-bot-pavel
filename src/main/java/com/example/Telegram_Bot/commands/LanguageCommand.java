@@ -21,6 +21,7 @@ public class LanguageCommand implements Command {
 
     public static final String LANG_RU = "lang_ru";
     public static final String LANG_EN = "lang_en";
+
     private final ApplicationEventPublisher eventPublisher;
 
     private final LocalizationServices localizationServices;

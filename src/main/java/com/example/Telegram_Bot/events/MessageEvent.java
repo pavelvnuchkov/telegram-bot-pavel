@@ -13,10 +13,6 @@ public class MessageEvent extends ApplicationEvent {
         this.message = botApiMethod;
     }
 
-    /**
-     * Возвращает значение поля message.
-     * @return message тип: Serializable>
-     */
     public BotApiMethod<? extends Serializable> getMessage() {
         return message;
     }

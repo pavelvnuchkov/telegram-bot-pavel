@@ -3,7 +3,9 @@ package com.example.Telegram_Bot.commands;
 public enum CommandName {
     ABOUT("ABOUT_COMMAND"),
     LANGUAGE("LANGUAGE_COMMAND"),
-    START("START_COMMAND");
+    START("START_COMMAND"),
+    EXPERTS("EXPERTS_COMMAND"),
+    ASK_EXPERT_COMMAND("ASK_EXPERT_COMMAND");
 
     private final String name;
 
@@ -11,10 +13,6 @@ public enum CommandName {
         this.name = name;
     }
 
-    /**
-     * Возвращает значение поля name.
-     * @return name тип: String
-     */
     public String getName() {
         return name;
     }

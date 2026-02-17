@@ -22,4 +22,8 @@ public class LocalizationServices {
         Locale locale = userSessionService.getLocale(chatId);
         return messageSource.getMessage(key, args, locale);
     }
+
+    public String getLocalizeMessage(String key, Locale locale, Object... args) {
+        return messageSource.getMessage(key, args, locale);
+    }
 }

@@ -20,6 +20,28 @@ public class UserSession {
     @Column("first_name")
     private String firstName;
 
+    @Column("selected_expert_id")
+    private String selectedExpertId;
+
+    @Column("user_state")
+    private UserState userState;
+
+    public UserState getUserState() {
+        return userState;
+    }
+
+    public void setUserState(UserState userState) {
+        this.userState = userState;
+    }
+
+    public String getSelectedExpertId() {
+        return selectedExpertId;
+    }
+
+    public void setSelectedExpertId(String selectedExpertId) {
+        this.selectedExpertId = selectedExpertId;
+    }
+
     public String getFirstName() {
         return firstName;
     }
